@@ -29,4 +29,5 @@ async function call(path, opts = {}) {
 }
 export const loadData = () => call('/api/data');
 export const saveData = d => call('/api/data', { method: 'PUT', body: JSON.stringify(d) });
+export const deleteData = () => call('/api/data', { method: 'DELETE' });
 export const generate = (system, prompt) => call('/api/story', { method: 'POST', body: JSON.stringify({ system, prompt }) });

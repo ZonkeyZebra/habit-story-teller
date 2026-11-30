@@ -12,7 +12,7 @@ export default {
     const origin = req.headers.get('Origin') || '';
     const allowed = (env.ALLOWED_ORIGIN || '').split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
     const ok = allowed.includes(origin.toLowerCase());
-    const cors = { 'Access-Control-Allow-Origin': ok ? origin : (allowed[0] || ''), 'Access-Control-Allow-Headers': 'Content-Type,Authorization', 'Access-Control-Allow-Methods': 'GET,PUT,POST,OPTIONS', Vary: 'Origin' };
+    const cors = { 'Access-Control-Allow-Origin': ok ? origin : (allowed[0] || ''), 'Access-Control-Allow-Headers': 'Content-Type,Authorization', 'Access-Control-Allow-Methods': 'GET,PUT,POST,DELETE,OPTIONS', Vary: 'Origin' };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     if (!ok) return J({ error: 'Forbidden origin' }, 403, cors);
     try {
@@ -40,6 +40,8 @@ export default {
           if (new TextEncoder().encode(body).length > MAX_BYTES) return J({ error: 'Storage limit reached (500 KB)' }, 413, cors);
           await env.DATA.put(key, body); return J({ ok: 1 }, 200, cors);
         }
+        // Self-serve erase: removes this person's saved habits, campaigns, stories and settings.
+        if (req.method === 'DELETE') { await env.DATA.delete(key); return J({ ok: 1 }, 200, cors); }
       }
       if (path === '/api/story' && req.method === 'POST') {
         if (!env.ANTHROPIC_API_KEY) return J({ error: 'Server is missing its Anthropic key' }, 500, cors);

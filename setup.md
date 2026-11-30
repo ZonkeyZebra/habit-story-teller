@@ -1,26 +1,23 @@
-# Habit Storyteller
+# Habit Storyteller: setup
 
-A habit tracker where completing real-life tasks writes an AI-generated story. Hit your habits and the campaign ends well; slack off and it doesn't.
-
-## How it works
-- **Habits:** add tasks with a frequency (daily, certain weekdays, every N days) and an effort rating (1-5 points). Edit them any time; the score is recalculated across the whole campaign from your current habits.
-- **Campaigns:** pick a main character, genre, notes and a length in days. Check off habits on **Today**, then press **Tell the next beat**; the completed tasks become in-story deeds.
-- **Memory:** each beat sends the AI a rolling story summary plus the last three beats, so the plot stays consistent. The AI updates the summary each time.
-- **Chaos:** every beat rolls a d20 plus a bonus from the chaos meter. High rolls trigger a twist and reset the meter; calm beats raise it, so twists get more likely the longer the story is steady. Adjust the 0-100 meter on **Today** to tune the next beat's twist chance.
-- **Endings:** at the finale, performance of 75%+ gives a good ending, 45%+ mid, below that bad.
-- **Summary:** score, highlights, collected items, and a read-the-whole-story view.
+See README.md for what the app does. This file covers structure and deployment.
 
 ## Structure
 ```
 index.html          page shell
+login.html          sign-in page          privacy.html  privacy note
 css/styles.css      look and responsive layout (bottom nav on mobile, sidebar on desktop)
+css/login.css       sign-in page extras
+css/scenes/*.svg    background scenes
 js/config.js        your public IDs (Google client ID, Worker URL)
 js/app.js           startup, sign-in gate, events
-js/ui.js            views
+js/guide.js         works out the next step (habits -> story -> first beat -> finale -> new campaign)
+js/ui.js            views and the "next step" card
 js/engine.js        schedules, scoring, chaos, endings
 js/story.js         prompt building and AI reply parsing
-js/store.js         state + sync     js/api.js  Worker calls     js/auth.js  Google sign-in
-worker/index.js     Cloudflare Worker (auth check, data storage, Anthropic proxy)
+js/store.js         state + sync     js/api.js  Worker calls     js/login.js  Google sign-in page
+js/icons.js         pixel item icons   js/scenes.js  scene list   js/export.js  story downloads
+worker/index.js     Cloudflare Worker (sign-in, sessions, data storage, Anthropic proxy)
 worker/wrangler.toml Worker settings (no secrets)
 ```
 The site (GitHub Pages) never sees the Anthropic key. Browser -> Worker -> Anthropic.
@@ -43,10 +40,11 @@ cd worker
 wrangler kv namespace create DATA        # paste the returned id into wrangler.toml
 # set ALLOWED_ORIGIN and GOOGLE_CLIENT_ID in wrangler.toml
 wrangler secret put ANTHROPIC_API_KEY    # paste key when prompted
+wrangler secret put SESSION_SECRET       # any long random string, e.g. from: openssl rand -hex 32
 wrangler secret put ALLOWED_EMAILS       # e.g. you@gmail.com,friend@gmail.com
 wrangler deploy
 ```
-Copy the printed `https://habit-story.<you>.workers.dev` URL into `js/config.js` as `WORKER_URL`. `ALLOWED_EMAILS` is a secret so friends' emails don't land in a public repo. Leave it unset to allow any Google account (not recommended).
+Copy the printed `https://habit-story.<you>.workers.dev` URL into `js/config.js` as `WORKER_URL`. `ALLOWED_EMAILS` is a secret so friends' emails don't land in a public repo. Leave it unset to allow any Google account (not recommended). Changing `SESSION_SECRET` signs everyone out.
 
 ### 4. GitHub Pages
 Push the repo, then **Settings > Pages > Deploy from branch > main / root**. Your site appears at `https://YOUR-GITHUB-USERNAME.github.io/REPO/`. The origin (without the path) is what goes in steps 2 and 3.
@@ -55,12 +53,12 @@ Push the repo, then **Settings > Pages > Deploy from branch > main / root**. You
 `python3 -m http.server 8000` in the repo root, then open http://localhost:8000. Temporarily set the Worker's `ALLOWED_ORIGIN` to `http://localhost:8000` (redeploy) or run `wrangler dev`.
 
 ## Security checklist
-- The only secrets are `ANTHROPIC_API_KEY` and `ALLOWED_EMAILS`, stored as Worker secrets. `.gitignore` blocks `.dev.vars` and `.env`.
-- The Worker rejects other origins, verifies the Google token and email allowlist, caps each user at `DAILY_LIMIT` stories per day, fixes the model and token limit server-side, and caps stored data size.
+- The only secrets are `ANTHROPIC_API_KEY`, `SESSION_SECRET` and `ALLOWED_EMAILS`, stored as Worker secrets. `.gitignore` blocks `.dev.vars` and `.env`.
+- The Worker rejects other origins, verifies the Google token once at sign-in, then uses its own signed 30-day session token. The email allowlist is rechecked on every request, so removing someone takes effect right away. It caps each user at `DAILY_LIMIT` stories per day, fixes the model and token limit server-side, and caps stored data size.
 - If a key is ever committed, revoke it in the Anthropic console immediately; deleting the commit is not enough.
 
 ## Known prototype limits
-- Google ID tokens last about an hour; after that you are asked to sign in again.
+- Sessions last 30 days; after that you are asked to sign in again.
 - Cloud sync is last-write-wins (one device at a time).
-- Starting a new campaign replaces the old one (no history yet).
 - Only the allowlist and daily cap limit usage; there is no billing per user.
+- Storage is capped at 500 KB per account. Export and delete old campaigns to free space.

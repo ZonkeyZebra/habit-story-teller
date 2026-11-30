@@ -28,7 +28,8 @@ body[data-scene=waterfall]{--sky-fill:#a9c0a6}
 body[data-scene=cabin]{--title:var(--cream);--title-sh:var(--abyss);--sky-fill:#1b2547}
 
 *{box-sizing:border-box}
-html{background:var(--abyss)}
+/* Fluid sizing: every rem in the page grows with the window width (16px on phones up to 22px on large screens). */
+html{background:var(--abyss);font-size:clamp(16px,.5vw + 12px,22px)}
 body{margin:0;min-height:100vh;color:var(--cream);font:1.45rem/1.25 var(--text)}
 /* The scene is scaled to the full height of the window, so the skyline and hills reach high on the screen.
    Each scene file is a mirrored double-width tile, so it repeats sideways with no seam on wide windows.
@@ -43,7 +44,7 @@ main>h3{color:var(--title);text-shadow:2px 2px 0 var(--title-sh);margin-top:1em}
 #login h1{font-size:clamp(2rem,8vw,3.4rem);color:var(--title);text-shadow:4px 4px 0 var(--title-sh)}
 #login p{color:var(--abyss);background:var(--glow);padding:6px 14px;margin:0 auto}
 #app{display:grid;min-height:100vh}
-main{padding:20px 18px 120px;max-width:760px;width:100%;margin:auto}
+main{padding:20px 18px 120px;max-width:min(100%,1320px);width:100%;margin:auto}
 [hidden]{display:none!important}
 .content{min-width:0}
 .px-icon{image-rendering:pixelated;flex:none}
@@ -62,7 +63,7 @@ main{padding:20px 18px 120px;max-width:760px;width:100%;margin:auto}
   #nav a.on{box-shadow:none}
   #nav a.on::before{content:"";position:absolute;left:18px;top:50%;margin-top:-7px;width:16px;height:14px;background:var(--heart) center/contain no-repeat;image-rendering:pixelated}
   .brand{display:block;color:var(--glow);font:600 1.35rem/1.15 var(--ui);padding:0 22px 22px}
-  main{padding:32px}
+  main{padding:32px clamp(32px,3vw,64px)}
 }
 :focus-visible{outline:var(--px) solid var(--glow);outline-offset:2px}
 button,input,select,textarea{font:inherit}
@@ -141,7 +142,7 @@ legend{font:600 1.3rem var(--ui);color:var(--glow);padding:0;margin-bottom:6px}
 .scene-opt input:checked~.scene-name{color:var(--glow)}
 
 /* Beats (dialogue boxes) with the items each day earned */
-.beat{font-family:var(--text);font-size:1.5rem;line-height:1.3;max-width:64ch;margin-bottom:28px}
+.beat{font-family:var(--text);font-size:1.6rem;line-height:1.35;padding:20px clamp(18px,2.2vw,36px) 22px;margin-bottom:28px}
 .beat h3{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:1.15rem}
 .beat p{margin:0 0 .6em}
 .beat p:first-of-type::first-letter{color:var(--coral)}
@@ -155,7 +156,7 @@ ul.hl{list-style:none;margin:0 4px 20px;padding:8px 16px;background:var(--night)
 ul.hl li{display:flex;gap:10px;align-items:center;padding:5px 0}
 
 /* Item-found pop-up: slides in at the top, pauses while pointed at, and goes away on its own. */
-#found{position:fixed;z-index:20;top:12px;right:12px;width:min(380px,calc(100vw - 24px));visibility:hidden;opacity:0;transform:translateY(-130%);transition:transform .3s steps(5),opacity .3s steps(5),visibility 0s .3s}
+#found{position:fixed;z-index:20;top:12px;right:12px;width:min(24rem,calc(100vw - 24px));visibility:hidden;opacity:0;transform:translateY(-130%);transition:transform .3s steps(5),opacity .3s steps(5),visibility 0s .3s}
 #found.show{visibility:visible;opacity:1;transform:none;transition:transform .3s steps(5),opacity .3s steps(5),visibility 0s}
 .found-box{background:var(--night);color:var(--cream);padding:10px 14px 12px;box-shadow:-4px 0 0 0 var(--gold),4px 0 0 0 var(--gold),0 -4px 0 0 var(--gold),0 4px 0 0 var(--gold),8px 8px 0 0 rgba(11,23,29,.5)}
 .found-head{display:flex;justify-content:space-between;align-items:center;font:600 1.15rem var(--ui);color:var(--gold)}
@@ -165,6 +166,7 @@ ul.hl li{display:flex;gap:10px;align-items:center;padding:5px 0}
 #found li{display:flex;gap:12px;align-items:center;padding:8px 0;border-top:3px dotted var(--mist)}
 #found b{font-weight:400;color:var(--glow)}
 .slot{display:grid;place-items:center;width:56px;height:56px;flex:none;background:var(--abyss);box-shadow:var(--frame-sm)}
+#found .go{display:block;width:calc(100% - 6px);margin:10px 3px 4px;text-align:center}
 #found.show .slot .px-icon{animation:pop .45s steps(5) both}
 .found-timer{height:6px;background:var(--abyss);margin-top:8px}
 .found-timer i{display:block;height:100%;background:var(--gold);animation:drain linear forwards}
@@ -205,3 +207,22 @@ ul.hl li{display:flex;gap:10px;align-items:center;padding:5px 0}
 #taskform:has([name=freq][value=every]:checked) .when-days{display:none}
 
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.found-timer{display:none}}
+
+/* Habits: form and list sit side by side on wide windows. */
+.habit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:0 24px;align-items:start}
+
+/* Guided flow: the "next step" card, the setup steps, and a marker on the nav item to visit next. */
+.guide{border-left:0;margin-bottom:26px}
+.guide h3{margin:6px 0 4px}
+.guide p{margin:0 0 6px}
+.steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;padding:0;font:600 .85rem var(--ui);color:var(--soft)}
+.steps li{display:flex;align-items:center;gap:6px}
+.steps span{display:grid;place-items:center;width:22px;height:22px;background:var(--abyss);box-shadow:var(--frame-sm)}
+.steps .now{color:var(--glow)}
+.steps .now span{background:var(--coral);color:var(--abyss)}
+.steps .done{color:var(--sage)}
+.steps .done span{background:var(--sage);color:var(--abyss)}
+#nav a.next{position:relative}
+#nav a.next::after{content:"";position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px;background:var(--coral);box-shadow:0 0 0 3px var(--abyss);animation:blink 1s steps(2) infinite}
+@media(min-width:800px){#nav a.next::after{top:50%;right:18px;margin-top:-5px}}
+@keyframes blink{50%{opacity:.25}}
