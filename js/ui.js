@@ -3,6 +3,7 @@ import { state, storage } from './store.js';
 import { isDue, today, dayNumber, score, ending } from './engine.js';
 import { icon, itemsOf } from './icons.js';
 import { SCENES, sceneId } from './scenes.js';
+import { guide, STEP_NAMES } from './guide.js';
 export const ui = { editing: null, full: false, viewing: null };
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
@@ -21,7 +22,7 @@ const collectedHtml = (beats, names) => {
 };
 
 function today_() {
-  const c = state.campaign; if (!c) return empty('No campaign yet', 'Start one in the Story tab.');
+  const c = state.campaign; if (!c) return empty('No campaign yet', 'Add your habits, then start a story. The steps above will walk you through it.');
   const d = today(), due = state.tasks.filter(t => isDue(t, d, c.start)), done = state.done[d] || [], n = dayNumber(c);
   const doneToday = due.filter(t => done.includes(t.id)).length, waiting = state.pending.length;
   const hint = c.ending ? 'This campaign has ended. See the Summary.'
@@ -56,7 +57,8 @@ function habits() {
 }
 function story() {
   const c = state.campaign;
-  if (!c) return `<h2>Start a story</h2><form id="campform" class="card"><input name="hero" placeholder="Main character (name and a line about them)" required><input name="genre" placeholder="Genre and tone (e.g. cozy fantasy)" required><textarea name="notes" rows="3" placeholder="Anything you want in the story (places, side characters, themes)"></textarea><label>Length in days <input name="length" type="number" min="3" max="90" value="14" style="width:90px"></label><button class="primary">Begin campaign</button></form>`;
+  if (!c && !state.tasks.length) return `<h2>Add habits first</h2><p class="note">Your story is powered by your habits, so add at least one before you start.</p><p><a class="primary" href="#habits">Add a habit</a></p>`;
+  if (!c) return `<h2>Start a story</h2><p class="hint">You have ${state.tasks.length} ${state.tasks.length === 1 ? 'habit' : 'habits'} ready. <a href="#habits">Review them</a> before you begin.</p><form id="campform" class="card"><input name="hero" placeholder="Main character (name and a line about them)" required><input name="genre" placeholder="Genre and tone (e.g. cozy fantasy)" required><textarea name="notes" rows="3" placeholder="Anything you want in the story (places, side characters, themes)"></textarea><label>Length in days <input name="length" type="number" min="3" max="90" value="14" style="width:90px"></label><button class="primary">Begin campaign</button></form>`;
   return `<h2>${esc(c.hero)}</h2>${c.beats.map(beatHtml).join('') || '<p class="note">Complete habits on Today, then tell your first beat.</p>'}
   ${!c.ending && dayNumber(c) >= c.length ? `<button class="primary" data-act="finale">Write the finale</button>` : ''}`;
 }
@@ -93,7 +95,9 @@ function settings() {
     <span class="lbl" id="lbl-secs">How long it stays</span>
     <div class="seg" role="radiogroup" aria-labelledby="lbl-secs">${[4, 6, 10].map(n => `<label><input type="radio" name="popupsecs" value="${n}" data-act="popupsecs" ${s.popupSecs === n ? 'checked' : ''} ${s.popups ? '' : 'disabled'}><span>${n} seconds</span></label>`).join('')}</div>
     <p class="help">Point at a pop-up, or tab to it, to pause its timer. You can close it any time.</p></fieldset></section>`;
-  const account = `<section class="card"><h3>Account</h3><button class="primary" data-act="signout">Sign out</button></section>`;
+  const account = `<section class="card"><h3>Account</h3><button class="primary" data-act="signout">Sign out</button>
+    <p class="help">Want to remove everything? This erases your habits, campaigns and stories from our server and from this browser, and signs you out. It cannot be undone, so export any stories you want to keep from the Past page first.</p>
+    <button class="link" data-act="deleteall">Delete all my data</button></section>`;
   return `<h2>Settings</h2>${scenes}${story}${popups}${account}`;
 }
 const kb = n => Math.round(n / 1000) + ' KB';
@@ -111,4 +115,13 @@ function past() {
   return `<h2>Past campaigns</h2>${meter()}${h.length ? '<p><button class="link" data-act="exportall">Export all as a backup file</button></p>' : ''}${h.map(x => `<button class="card hist" data-act="open" data-id="${x.id}"><h3>${esc(x.hero)}</h3><div>${stamp(x)} ${pct(x.final.ratio)}</div><small class="muted">${esc(x.genre)}, ${x.start} to ${x.endedOn}, ${x.beats.length} beats</small></button>`).join('') || '<p class="note">Finished campaigns show up here. Finish a campaign, or start a new one from the Summary page, and it will be saved.</p>'}`;
 }
 const pct = r => Math.round(r * 100) + '%';
-export const render = v => ({ today: today_, habits, story, summary, past, settings }[v])();
+// Guide card: shows the next step (new user, new campaign, finale) and a button that takes the person there.
+function guideBar(v) {
+  const g = guide(state, v); if (!g) return '';
+  const here = v === g.view;
+  if (here && g.id === 'beat') return ''; // Today already shows the button
+  const dots = g.step ? `<ol class="steps" aria-label="Setup steps">${STEP_NAMES.map((n, i) => `<li class="${i + 1 < g.step ? 'done' : i + 1 === g.step ? 'now' : ''}"${i + 1 === g.step ? ' aria-current="step"' : ''}><span>${i + 1}</span> ${n}</li>`).join('')}</ol>` : '';
+  const action = here ? (g.act ? `<button class="primary" data-act="${g.act}">${g.actLabel}</button>` : '') : `<a class="primary" href="#${g.view}">${g.go}</a>`;
+  return `<aside class="guide card" aria-label="Next step">${dots}<h3>${esc(g.title)}</h3><p>${esc(g.text)}</p>${action}</aside>`;
+}
+export const render = v => guideBar(v) + ({ today: today_, habits, story, summary, past, settings }[v])();

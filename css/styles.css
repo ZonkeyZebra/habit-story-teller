@@ -211,35 +211,18 @@ ul.hl li{display:flex;gap:10px;align-items:center;padding:5px 0}
 /* Habits: form and list sit side by side on wide windows. */
 .habit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:0 24px;align-items:start}
 
-/* Help: a small button at the end of the nav starts a guided tour. Callouts point at the thing they explain. */
-#helpbtn{flex:0 0 48px;display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;background:none;border:0;color:#c9bac6;font:600 .8rem var(--ui);cursor:pointer;padding:0 4px}
-#helpbtn:hover,#helpbtn[aria-expanded=true]{color:var(--glow)}
-#helpbtn .q{display:grid;place-items:center;width:24px;height:24px;background:var(--gold);color:var(--abyss);font-size:1rem;line-height:1}
-#helpbtn .lab{display:none}
-#helpbtn:focus-visible{outline:var(--px) solid var(--glow);outline-offset:-4px}
-@media(min-width:800px){
-  #helpbtn{flex:0 0 auto;margin-top:auto;justify-content:flex-start;min-height:48px;padding:8px 20px;border-top:3px dotted var(--mist);font-size:1.05rem}
-  #helpbtn .q{width:22px;height:22px;font-size:.95rem}
-  #helpbtn .lab{display:inline}
-}
-#tour{position:fixed;inset:0;z-index:40;pointer-events:none}
-#tour[hidden]{display:none}
-#tour .dim{position:fixed;inset:0;background:rgba(11,23,29,.62)}
-#tour .spot{position:fixed;box-sizing:border-box;border:var(--px) solid var(--gold);box-shadow:0 0 0 9999px rgba(11,23,29,.62)}
-#tour [hidden]{display:none}
-#tour .bubble{position:fixed;box-sizing:border-box;width:min(22rem,calc(100vw - 24px));pointer-events:auto;font:1.4rem/1.2 var(--text);color:var(--cream);background:var(--night);padding:6px 16px 12px;
-  box-shadow:-4px 0 0 0 var(--gold),4px 0 0 0 var(--gold),0 -4px 0 0 var(--gold),0 4px 0 0 var(--gold),8px 8px 0 0 rgba(11,23,29,.55)}
-#tour .bubble.center{top:50%;left:50%;transform:translate(-50%,-50%)}
-#tour .b-head{display:flex;justify-content:space-between;align-items:center;font:600 1.2rem var(--ui);color:var(--gold)}
-#tour .b-head .x{min-width:44px;min-height:44px;margin-right:-12px;background:none;border:0;color:var(--cream);font-size:1.8rem;line-height:1;cursor:pointer}
-#tour .b-head .x:hover{color:var(--coral)}
-#tour .bubble p{margin:0 0 .5em}
-#tour .b-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#tour .count{color:var(--soft);font-size:1.1rem}
-#tour .bubble button.primary{margin:2px 0 2px 4px;font-size:.95rem;padding:.35em .9em}
-#tour .bubble button.link{font-size:1.1rem;min-height:40px;padding:6px 8px}
-#tour .arrow{position:absolute;width:16px;height:16px;background:var(--night);transform:rotate(45deg)}
-#tour .arrow-up .arrow{top:-10px;border-left:4px solid var(--gold);border-top:4px solid var(--gold)}
-#tour .arrow-down .arrow{bottom:-10px;border-right:4px solid var(--gold);border-bottom:4px solid var(--gold)}
-#tour .arrow-left .arrow{left:-10px;border-left:4px solid var(--gold);border-bottom:4px solid var(--gold)}
-#tour .center .arrow{display:none}
+/* Guided flow: the "next step" card, the setup steps, and a marker on the nav item to visit next. */
+.guide{border-left:0;margin-bottom:26px}
+.guide h3{margin:6px 0 4px}
+.guide p{margin:0 0 6px}
+.steps{list-style:none;display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 8px;padding:0;font:600 .85rem var(--ui);color:var(--soft)}
+.steps li{display:flex;align-items:center;gap:6px}
+.steps span{display:grid;place-items:center;width:22px;height:22px;background:var(--abyss);box-shadow:var(--frame-sm)}
+.steps .now{color:var(--glow)}
+.steps .now span{background:var(--coral);color:var(--abyss)}
+.steps .done{color:var(--sage)}
+.steps .done span{background:var(--sage);color:var(--abyss)}
+#nav a.next{position:relative}
+#nav a.next::after{content:"";position:absolute;top:8px;right:calc(50% - 22px);width:10px;height:10px;background:var(--coral);box-shadow:0 0 0 3px var(--abyss);animation:blink 1s steps(2) infinite}
+@media(min-width:800px){#nav a.next::after{top:50%;right:18px;margin-top:-5px}}
+@keyframes blink{50%{opacity:.25}}
