@@ -8,6 +8,8 @@ import { download, slug, storyMarkdown } from './export.js';
 import { icon } from './icons.js';
 import { sceneId } from './scenes.js';
 import { guide } from './guide.js';
+import { initTour } from './tour.js';
+
 let busy = false;
 const VIEWS = ['today', 'habits', 'story', 'summary', 'past', 'settings'];
 const cur = () => VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today';
@@ -50,9 +52,9 @@ const login = reason => { clearToken(); location.replace('login.html' + (reason 
 async function start() {
   try { await init(); } catch (e) { return login(e.code || 'expired'); }
   document.querySelectorAll('#nav [data-icon]').forEach(a => a.insertAdjacentHTML('afterbegin', icon(a.dataset.icon, 22)));
-  // Open on the page the person needs next (new user -> Habits, new campaign -> Story, ended -> Summary), unless the link already names a page.
   if (!VIEWS.includes(location.hash.slice(1))) history.replaceState(null, '', '#' + (guide(state)?.view || 'today'));
   $('#app').hidden = false; draw();
+  initTour(VIEWS, cur);
 }
 
 function archive(c, status) {
@@ -84,9 +86,11 @@ function storyField(el) {
   save(); toast('Saved');
 }
 const acts = {
-  toggle(el) { const d = today(), a = state.done[d] || (state.done[d] = []), id = el.dataset.id, i = a.indexOf(id);
+  toggle(el) {
+    const d = today(), a = state.done[d] || (state.done[d] = []), id = el.dataset.id, i = a.indexOf(id);
     if (i < 0) { a.push(id); state.pending.push(id); } else { a.splice(i, 1); state.pending = state.pending.filter(x => x !== id); }
-    save(); draw(); },
+    save(); draw();
+  },
   beat: () => beat('beat'), finale: () => beat('finale'),
   edit(el) { ui.editing = el.dataset.id; draw(); }, new() { ui.editing = 'new'; draw(); }, cancel() { ui.editing = null; draw(); },
   del(el) { if (!confirm('Delete this habit?')) return; state.tasks = state.tasks.filter(t => t.id !== el.dataset.id); save(); draw(); },
