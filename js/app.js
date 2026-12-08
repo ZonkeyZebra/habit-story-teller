@@ -1,20 +1,19 @@
 // Bootstrap, auth gate, and event handling.
 import { init, state, save, storage } from './store.js';
-import { hasToken, clearToken, deleteData } from './api.js';
+import { hasToken, clearToken } from './api.js';
 import { render, ui, esc } from './ui.js';
 import { uid, today, ending, score, dayNumber } from './engine.js';
 import { nextBeat } from './story.js';
 import { download, slug, storyMarkdown } from './export.js';
 import { icon } from './icons.js';
 import { sceneId } from './scenes.js';
-import { guide } from './guide.js';
+import { initTour } from './tour.js';
 let busy = false;
 const VIEWS = ['today', 'habits', 'story', 'summary', 'past', 'settings'];
 const cur = () => VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today';
 const $ = s => document.querySelector(s);
 const applyScene = () => { document.body.dataset.scene = sceneId(state); };
-const go = v => cur() === v ? draw() : (location.hash = '#' + v);
-const draw = () => { const v = cur(), g = guide(state, v); $('#view').innerHTML = render(v); document.querySelectorAll('#nav a').forEach(a => { const on = a.hash === '#' + v; a.classList.toggle('on', on); a.classList.toggle('next', !!g && a.hash === '#' + g.view && v !== g.view); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); }); applyScene(); banner(); };
+const draw = () => { const v = cur(); $('#view').innerHTML = render(v); document.querySelectorAll('#nav a').forEach(a => { const on = a.hash === '#' + v; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); }); applyScene(); banner(); };
 let saveKind = 'ok';
 function banner() {
   const s = storage(); let msg = '';
@@ -45,14 +44,12 @@ function showFound(items) {
 const holdFound = e => e.type === 'pointerenter' || e.type === 'focusin' ? pauseFound() : (foundPaused && runFound());
 ['pointerenter', 'pointerleave', 'focusin', 'focusout'].forEach(t => $('#found').addEventListener(t, holdFound));
 
-// Sends the person to the sign-in page. The reason ('expired', 'notallowed', 'signedout') tells that page what to say.
-const login = reason => { clearToken(); location.replace('login.html' + (reason ? '?r=' + reason : '')); };
+const login = () => { clearToken(); location.replace('login.html'); };
 async function start() {
-  try { await init(); } catch (e) { return login(e.code || 'expired'); }
+  try { await init(); } catch { return login(); }
   document.querySelectorAll('#nav [data-icon]').forEach(a => a.insertAdjacentHTML('afterbegin', icon(a.dataset.icon, 22)));
-  // Open on the page the person needs next (new user -> Habits, new campaign -> Story, ended -> Summary), unless the link already names a page.
-  if (!VIEWS.includes(location.hash.slice(1))) history.replaceState(null, '', '#' + (guide(state)?.view || 'today'));
   $('#app').hidden = false; draw();
+  initTour(VIEWS, cur);
 }
 
 function archive(c, status) {
@@ -68,7 +65,7 @@ async function beat(kind) {
     c.beats.push(r.beat); c.summary = r.summary; c.collected.push(...r.collected); c.chaos = r.chaos; state.pending = [];
     if (kind === 'finale') { c.ending = ending(score(state).ratio); archive(c, 'completed'); }
     save(); toast('New story beat added'); found = r.beat.items;
-  } catch (e) { toast(e.auth ? 'Session expired. Sign in again.' : 'Could not write the beat: ' + e.message); if (e.auth) login(e.code || 'expired'); }
+  } catch (e) { toast(e.auth ? 'Session expired. Sign in again.' : 'Could not write the beat: ' + e.message); if (e.auth) login(); }
   busy = false; draw(); showFound(found);
 }
 // Settings fields that change the running campaign. Invalid input is put back and explained (error prevention).
@@ -102,14 +99,8 @@ const acts = {
     const scroll = () => setTimeout(() => document.getElementById('latest-beat')?.scrollIntoView({ block: 'start' }), 60);
     if (cur() === 'story') scroll(); else { location.hash = '#story'; scroll(); }
   },
-  signout() { localStorage.removeItem('hst'); localStorage.removeItem('hst_dirty'); login('signedout'); },
-  // Erases the server copy first. Only if that works do we clear this browser and sign out, so a failure never looks like success.
-  async deleteall() {
-    if (!confirm('Delete everything saved for your account on the server and in this browser? This cannot be undone. Export any stories you want to keep first.')) return;
-    try { await deleteData(); } catch (e) { if (e.auth) return login(e.code || 'expired'); return toast('Could not delete your data: ' + e.message); }
-    localStorage.removeItem('hst'); localStorage.removeItem('hst_dirty'); login('deleted');
-  },
-  restart() { if (!confirm('End this campaign and start a new one? It will be saved under Past.')) return; const c = state.campaign; if (c.beats.length) archive(c, c.ending ? 'completed' : 'abandoned'); state.campaign = null; state.done = {}; state.pending = []; save(); toast('Pick a hero and genre for your new story'); go('story'); }
+  signout() { localStorage.removeItem('hst'); localStorage.removeItem('hst_dirty'); login(); },
+  restart() { if (!confirm('End this campaign and start a new one? It will be saved under Past.')) return; const c = state.campaign; if (c.beats.length) archive(c, c.ending ? 'completed' : 'abandoned'); state.campaign = null; state.done = {}; state.pending = []; save(); draw(); }
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if (!el) return;
@@ -147,10 +138,9 @@ document.addEventListener('submit', e => {
   if (f.id === 'campform') {
     state.campaign = { id: uid(), hero: d.get('hero'), genre: d.get('genre'), notes: d.get('notes'), length: +d.get('length'), start: today(), beats: [], summary: '', collected: [], chaos: 10, ending: null };
     state.done = {}; state.pending = [];
-    save(); toast('Story started. Check off a habit to begin.'); return go('today');
   }
   save(); draw();
 });
-window.addEventListener('reauth', () => login('expired'));
+window.addEventListener('reauth', login);
 window.addEventListener('hashchange', () => { ui.editing = null; ui.viewing = null; draw(); window.scrollTo(0, 0); });
 hasToken() ? start() : login();

@@ -11,4 +11,4 @@ ALLOWED_ORIGIN = "https://zonkeyzebra.github.io"
 GOOGLE_CLIENT_ID = "609349009818-qcg6ulrkrj80u9626db288sdthtespa9.apps.googleusercontent.com"
 MODEL = "claude-haiku-5-5"
 DAILY_LIMIT = "30"
-# Secrets (NOT stored here): ANTHROPIC_API_KEY, SESSION_SECRET, ALLOWED_EMAILS
+# Secrets (NOT stored here): ANTHROPIC_API_KEY, ALLOWED_EMAILS
