@@ -40,3 +40,4 @@ function go() {
 }
 const wait = () => window.google?.accounts?.id ? go() : setTimeout(wait, 100);
 wait();
+// hopefully reverting back
