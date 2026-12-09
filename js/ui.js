@@ -27,8 +27,8 @@ function today_() {
   const doneToday = due.filter(t => done.includes(t.id)).length, waiting = state.pending.length;
   const hint = c.ending ? 'This campaign has ended. See the Summary.'
     : !due.length ? ''
-    : waiting ? `${waiting} finished ${waiting === 1 ? 'habit is' : 'habits are'} ready to become a story beat.`
-    : `${doneToday} of ${due.length} habits done today. Each one you finish earns an item in the story.`;
+      : waiting ? `${waiting} finished ${waiting === 1 ? 'habit is' : 'habits are'} ready to become a story beat.`
+        : `${doneToday} of ${due.length} habits done today. Each one you finish earns an item in the story.`;
   return `<h2>Day ${n} of ${c.length}</h2>
   <div class="progress" role="progressbar" aria-label="Campaign progress" aria-valuemin="1" aria-valuemax="${c.length}" aria-valuenow="${n}"><i style="width:${Math.round(n / c.length * 100)}%"></i></div>
   <ul class="tasks">${due.map(t => `<li><label><input type="checkbox" data-act="toggle" data-id="${t.id}" ${done.includes(t.id) ? 'checked' : ''}><span>${esc(t.name)}</span><b>${t.points}</b></label></li>`).join('') || '<li class="muted">Nothing due today.</li>'}</ul>
@@ -96,8 +96,7 @@ function settings() {
     <div class="seg" role="radiogroup" aria-labelledby="lbl-secs">${[4, 6, 10].map(n => `<label><input type="radio" name="popupsecs" value="${n}" data-act="popupsecs" ${s.popupSecs === n ? 'checked' : ''} ${s.popups ? '' : 'disabled'}><span>${n} seconds</span></label>`).join('')}</div>
     <p class="help">Point at a pop-up, or tab to it, to pause its timer. You can close it any time.</p></fieldset></section>`;
   const account = `<section class="card"><h3>Account</h3><button class="primary" data-act="signout">Sign out</button>
-    <p class="help">Want to remove everything? This erases your habits, campaigns and stories from our server and from this browser, and signs you out. It cannot be undone, so export any stories you want to keep from the Past page first.</p>
-    <button class="link" data-act="deleteall">Delete all my data</button></section>`;
+    <button class="link" data-act="deleteall">Delete all my data</button><p class="help">Want to remove everything? This erases your habits, campaigns and stories from our server and from this browser, and signs you out. It cannot be undone, so export any stories you want to keep from the Past page first.</p></section>`;
   return `<h2>Settings</h2>${scenes}${story}${popups}${account}`;
 }
 const kb = n => Math.round(n / 1000) + ' KB';
