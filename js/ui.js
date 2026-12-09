@@ -95,7 +95,7 @@ function settings() {
     <span class="lbl" id="lbl-secs">How long it stays</span>
     <div class="seg" role="radiogroup" aria-labelledby="lbl-secs">${[4, 6, 10].map(n => `<label><input type="radio" name="popupsecs" value="${n}" data-act="popupsecs" ${s.popupSecs === n ? 'checked' : ''} ${s.popups ? '' : 'disabled'}><span>${n} seconds</span></label>`).join('')}</div>
     <p class="help">Point at a pop-up, or tab to it, to pause its timer. You can close it any time.</p></fieldset></section>`;
-  const account = `<section class="card"><h3>Account</h3><button class="primary" data-act="signout">Sign out</button><p/>
+  const account = `<section class="card"><h3>Account</h3><button class="primary" data-act="signout">Sign out</button><p class="help"> </p>
     <button class="link" data-act="deleteall">Delete all my data</button><p class="help">Want to remove everything? This erases your habits, campaigns and stories from our server and from this browser, and signs you out. It cannot be undone, so export any stories you want to keep from the Past page first.</p></section>`;
   return `<h2>Settings</h2>${scenes}${story}${popups}${account}`;
 }
