@@ -37,7 +37,7 @@ const runFound = () => { foundPaused = false; foundStart = Date.now(); clearTime
 const pauseFound = () => { if (foundPaused || $('#found').className !== 'show') return; foundPaused = true; clearTimeout(foundTimer); foundLeft -= Date.now() - foundStart; const b = $('#found .found-timer i'); if (b) b.style.animationPlayState = 'paused'; };
 function showFound(items) {
   if (!items?.length || !state.settings.popups) return;
-  const secs = state.settings.popupSecs || 6, el = $('#found');
+  const secs = state.settings.popupSecs || 10, el = $('#found');
   el.innerHTML = `<div class="found-box"><div class="found-head"><b>${items.length > 1 ? 'Items found!' : 'Item found!'}</b><button type="button" class="x" data-act="closefound" aria-label="Close item pop-up">&times;</button></div>
   <ul>${items.map(i => `<li><span class="slot">${icon(i.icon, 40)}</span><span><b>${esc(i.name)}</b><small>for completing ${esc(i.task)}</small></span></li>`).join('')}</ul>
   <button type="button" class="primary go" data-act="readstory">Read the story</button>

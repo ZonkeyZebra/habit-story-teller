@@ -813,7 +813,7 @@ ul.hl li {
 }
 
 /* Item-found pop-up: slides in at the top, pauses while pointed at, and goes away on its own. */
-#found {
+/* #found {
   position: fixed;
   z-index: 20;
   top: 12px;
@@ -829,6 +829,25 @@ ul.hl li {
   visibility: visible;
   opacity: 1;
   transform: none;
+  transition: transform .3s steps(5), opacity .3s steps(5), visibility 0s
+} */
+
+#found {
+  position: fixed;
+  z-index: 20;
+  top: 50%;
+  left: 50%;
+  width: min(24rem, calc(100vw - 24px));
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, -40%);
+  transition: transform .3s steps(5), opacity .3s steps(5), visibility 0s .3s
+}
+
+#found.show {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, -50%);
   transition: transform .3s steps(5), opacity .3s steps(5), visibility 0s
 }
 
@@ -1421,4 +1440,225 @@ ul.hl li {
 
 #tour .center .arrow {
   display: none
+}
+
+/* De-emphasized Settings pointer */
+.hint.small {
+  font-size: 1rem;
+  background: rgba(19, 36, 44, .75);
+  color: var(--soft);
+  padding: 2px 8px
+}
+
+.hint.small a {
+  color: var(--soft)
+}
+
+/* Today: campaign timeline */
+.timeline {
+  background: var(--night);
+  box-shadow: var(--frame-sm);
+  margin: 4px 4px 22px;
+  padding: 8px 14px 12px
+}
+
+.tl-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.15rem;
+  color: var(--soft);
+  margin-bottom: 6px
+}
+
+.tl {
+  display: flex;
+  gap: 4px
+}
+
+.tl i {
+  flex: 1;
+  height: 10px;
+  background: var(--abyss);
+  border: 2px solid #3d5a8a
+}
+
+.tl i.on {
+  background: #7fb2d9;
+  border-color: #7fb2d9
+}
+
+.tl.thin {
+  display: block;
+  height: 14px;
+  background: var(--abyss);
+  border: 2px solid #3d5a8a
+}
+
+.tl.thin i {
+  display: block;
+  height: 100%;
+  border: 0;
+  background: #7fb2d9
+}
+
+/* Today: habit status tags and the story footer inside the habits card */
+.tasks .st {
+  flex: none;
+  font-style: normal;
+  font-size: 1rem;
+  padding: 0 8px;
+  white-space: nowrap;
+  border: 2px solid currentColor
+}
+
+.tasks .st.wait {
+  color: var(--gold)
+}
+
+.tasks .st.told {
+  color: var(--sage)
+}
+
+.tasks li:has(+ .foot) {
+  border-bottom: 0
+}
+
+.tasks li.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  background: #17303a;
+  border-top: 3px solid var(--cream)
+}
+
+.foot button.primary {
+  margin: 0
+}
+
+.fnote {
+  color: var(--gold)
+}
+
+.fnote.quiet {
+  color: var(--soft)
+}
+
+button.secondary {
+  min-height: 44px;
+  background: transparent;
+  color: var(--cream);
+  border: 3px solid var(--cream);
+  border-radius: 0;
+  padding: 6px 14px;
+  cursor: pointer;
+  font: 600 1rem var(--ui)
+}
+
+button.secondary:hover {
+  background: var(--cream);
+  color: var(--abyss)
+}
+
+/* Today: ending forecast gauge */
+.forecast {
+  padding: 12px 16px 14px
+}
+
+.fc-title {
+  font-size: 1.1rem;
+  color: var(--soft)
+}
+
+.fc-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.4rem;
+  margin-bottom: 26px
+}
+
+.fc-head b {
+  font-weight: 400
+}
+
+.fc-bar {
+  position: relative;
+  display: flex;
+  height: 20px;
+  border: 3px solid var(--cream);
+  background: var(--abyss)
+}
+
+.fc-bar .z {
+  height: 100%;
+  opacity: .3
+}
+
+.z.bad {
+  width: 45%;
+  background: var(--coral)
+}
+
+.z.mid {
+  width: 30%;
+  background: var(--gold)
+}
+
+.z.good {
+  width: 25%;
+  background: var(--sage)
+}
+
+.forecast.bad .z.bad,
+.forecast.mid .z.mid,
+.forecast.good .z.good {
+  opacity: 1
+}
+
+.fc-bar s {
+  position: absolute;
+  top: -9px;
+  bottom: -9px;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--cream);
+  text-decoration: none
+}
+
+.fc-bar s::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  margin-left: -7px;
+  border: 7px solid transparent;
+  border-top-color: var(--cream);
+  border-bottom: 0
+}
+
+.fc-scale {
+  position: relative;
+  height: 1.4rem;
+  margin-top: 8px;
+  font-size: 1.1rem;
+  color: var(--soft)
+}
+
+.fc-scale span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap
+}
+
+.forecast.bad .fc-scale .bad {
+  color: var(--coral)
+}
+
+.forecast.mid .fc-scale .mid {
+  color: var(--gold)
+}
+
+.forecast.good .fc-scale .good {
+  color: var(--sage)
 }

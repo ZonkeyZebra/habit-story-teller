@@ -4,10 +4,12 @@
 const TOURS = {
   today: [
     { title: 'Today', text: 'This is where you check off your habits each day. Every habit you finish earns an item in your story.' },
-    { sel: '.tasks', title: 'Check off a task', text: 'Tick each habit as you finish it. Ticking again takes it back.' },
-    { sel: '.progress', title: 'Campaign progress', text: 'Shows which day of your campaign you are on.' },
-    { sel: 'button[data-act=beat]', title: 'Tell the next story beat', text: 'Click this to write the next part of your story from the habits you have checked off. The number is how many are waiting.' },
-    { sel: '#nav a[href="#story"]', title: 'Read it on Story', text: 'Your new story part shows up on the Story page.' }
+    { sel: '.timeline', title: 'Campaign timeline', text: 'One block for each day of your campaign. Filled blocks are the days you have reached.' },
+    { sel: '.tasks', title: 'Check off a habit', text: 'Tick each habit as you finish it. A gold tag means it is waiting to become part of the story. A green tag means it already is.' },
+    { sel: 'button[data-act=beat]', title: 'Continue the story', text: 'Click this to write the next part of your story from the habits you have checked off.' },
+    { sel: '.forecast', title: 'Ending forecast', text: 'Red is a bad ending, yellow is bittersweet and green is good. The marker moves as you finish habits.' },
+    { sel: '#view button[data-act=readstory]', title: 'Latest story beat', text: 'Jump straight to the newest part of your story.' },
+    { sel: '#nav a[href="#story"]', title: 'Read it on Story', text: 'Your full story is on the Story page.' }
   ],
   habits: [
     { title: 'Habits', text: 'Add the habits you want to keep, and change or remove them any time.' },
@@ -23,7 +25,7 @@ const TOURS = {
     { sel: 'article.beat:last-of-type', title: 'Latest story beat', text: 'Each beat is written from the habits you finished that day.' },
     { sel: 'article.beat:last-of-type ul.found', title: 'Items you found', text: 'One item for each habit you finished. They also show next to the day title.' },
     { sel: 'button[data-act=finale]', title: 'Write the finale', text: 'On the last day, click here to write the ending of your story.' },
-    { sel: '#nav a[href="#today"]', title: 'Add more story', text: 'Check off habits on Today, then tell the next beat to add to the story.' }
+    { sel: '#nav a[href="#today"]', title: 'Add more story', text: 'Check off habits on Today, then click on the "Continue the story" or "Start the story" button.' },
   ],
   summary: [
     { title: 'Summary', text: 'See how your campaign is going and what you have collected.' },

@@ -21,21 +21,48 @@ const collectedHtml = (beats, names) => {
   return (names || []).map(n => `<span class="chip">${icon(all.find(i => i.name === n)?.icon || 'star', 20)}${esc(n)}</span>`).join('') || '<span class="note">Nothing yet.</span>';
 };
 
+// Campaign timeline: one block per day (up to 14 days), a thin bar for longer campaigns. Blue, so it never reads as ending status.
+function timeline(n, len) {
+  const aria = `role="progressbar" aria-label="Campaign progress" aria-valuemin="1" aria-valuemax="${len}" aria-valuenow="${n}"`;
+  const body = len <= 14
+    ? `<div class="tl" ${aria}>${Array.from({ length: len }, (_, i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</div>`
+    : `<div class="tl thin" ${aria}><i style="width:${Math.round(n / len * 100)}%"></i></div>`;
+  return `<div class="timeline"><div class="tl-head"><span>Campaign</span><span>Day ${n} of ${len}</span></div>${body}</div>`;
+}
+// Ending forecast: three zones (bad / mid / good), the zone you are in is bright, a marker shows where you are.
+const ENDING_NAME = { good: 'Good ending', mid: 'Bittersweet ending', bad: 'Bad ending' };
+function endingGauge(c) {
+  const sc = score(state), pct = Math.round(sc.ratio * 100), t = c.ending || ending(sc.ratio);
+  const label = c.ending ? `Final: ${ENDING_NAME[t].toLowerCase()}` : ENDING_NAME[t];
+  return `<section class="card forecast ${t}" aria-label="Ending forecast">
+  <div class="fc-title">Ending forecast</div>
+  <div class="fc-head"><b>${label}</b><span>${pct}%</span></div>
+  <div class="fc-bar" role="meter" aria-label="Ending forecast" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${label}, ${pct}% of effort points"><span class="z bad"></span><span class="z mid"></span><span class="z good"></span><s style="left:${pct}%"></s></div>
+  <div class="fc-scale" aria-hidden="true"><span class="bad" style="left:22.5%">Bad</span><span style="left:45%">45%</span><span class="mid" style="left:60%">Mid</span><span style="left:75%">75%</span><span class="good" style="left:87.5%">Good</span></div></section>`;
+}
+
 function today_() {
   const c = state.campaign; if (!c) return empty('No campaign yet', 'Add your habits, then start a story. The steps above will walk you through it.');
   const d = today(), due = state.tasks.filter(t => isDue(t, d, c.start)), done = state.done[d] || [], n = dayNumber(c);
-  const doneToday = due.filter(t => done.includes(t.id)).length, waiting = state.pending.length;
-  const hint = c.ending ? 'This campaign has ended. See the Summary.'
-    : !due.length ? ''
-      : waiting ? `${waiting} finished ${waiting === 1 ? 'habit is' : 'habits are'} ready to become a story beat.`
-        : `${doneToday} of ${due.length} habits done today. Each one you finish earns an item in the story.`;
+  const waiting = state.pending.length, first = !c.beats.length;
+  // A checked habit is "waiting" until a beat uses it, then it is "in the story".
+  const row = t => {
+    const on = done.includes(t.id), q = on && state.pending.includes(t.id);
+    return `<li><label><input type="checkbox" data-act="toggle" data-id="${t.id}" ${on ? 'checked' : ''}><span>${esc(t.name)}</span><b>${t.points}</b>${q ? '<em class="st wait">Waiting for story</em>' : on ? '<em class="st told">In the story</em>' : ''}</label></li>`;
+  };
+  const note = c.ending ? 'This campaign has ended. See the Summary.'
+    : waiting ? `${waiting} finished ${waiting === 1 ? 'habit' : 'habits'} will become the next beat`
+      : `Check off a habit to ${first ? 'start' : 'continue'} the story`;
+  // Primary button: shown when habits are waiting, or before the first beat so people can see what to aim for.
+  const showBtn = !c.ending && (waiting || first);
+  const foot = `<li class="foot">${showBtn ? `<button class="primary" data-act="beat" ${waiting ? '' : 'disabled'}>${first ? 'Start the story' : 'Continue the story'}</button>` : ''}<span class="fnote${waiting && !c.ending ? '' : ' quiet'}">${note}</span>${first ? '' : '<button type="button" class="secondary" data-act="readstory">Latest story beat</button>'}</li>`;
   return `<h2>Day ${n} of ${c.length}</h2>
-  <div class="progress" role="progressbar" aria-label="Campaign progress" aria-valuemin="1" aria-valuemax="${c.length}" aria-valuenow="${n}"><i style="width:${Math.round(n / c.length * 100)}%"></i></div>
-  <ul class="tasks">${due.map(t => `<li><label><input type="checkbox" data-act="toggle" data-id="${t.id}" ${done.includes(t.id) ? 'checked' : ''}><span>${esc(t.name)}</span><b>${t.points}</b></label></li>`).join('') || '<li class="muted">Nothing due today.</li>'}</ul>
-  ${hint ? `<p class="hint">${hint}</p>` : ''}
-  ${c.ending ? '' : `<button class="primary" data-act="beat" ${waiting ? '' : 'disabled'}>Tell the next beat (${waiting})</button>`}
+  ${timeline(n, c.length)}
+  <ul class="tasks">${due.map(row).join('') || '<li class="muted">Nothing due today.</li>'}${foot}</ul>
+  ${endingGauge(c)}
   <p class="hint small">Chaos and story length are in <a href="#settings">Settings</a>.</p>`;
 }
+
 // Progressive form: radio inputs styled as segmented buttons; CSS (:has) shows only the controls that apply.
 function form(t) {
   const x = t || { name: '', freq: 'daily', days: [1, 2, 3, 4, 5], every: 2, points: 3 };

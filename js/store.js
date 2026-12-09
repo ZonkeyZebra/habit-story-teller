@@ -1,7 +1,7 @@
 // App state: cached in localStorage, synced to the Worker (debounced) with failure reporting.
 import { loadData, saveData } from './api.js';
 import { CONFIG } from './config.js';
-const blank = () => ({ tasks: [], campaign: null, done: {}, pending: [], history: [], settings: { scene: 'city', popups: true, popupSecs: 6 } });
+const blank = () => ({ tasks: [], campaign: null, done: {}, pending: [], history: [], settings: { scene: 'city', popups: true, popupSecs: 10 } });
 // Fill in any setting an older saved copy does not have yet.
 const norm = s => { const b = blank(); return { ...b, ...s, settings: { ...b.settings, ...(s?.settings || {}) } }; };
 export let state = blank();
